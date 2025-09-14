@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="'Погода в ' + (${weatherData?.name} ?: 'Городе')">Погода в Городе</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f0f8ff;
+        }
+
+        .navbar {
+            width: 100%;
+            background-color: #e6f2ff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-left, .nav-right {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+
+        .main-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .main-btn:hover {
+            background-color: #45a049;
+        }
+
+        .auth-btn {
+            background-color: #2196F3;
+            color: white;
+        }
+
+        .auth-btn:hover {
+            background-color: #0b7dda;
+        }
+
+        .logout-btn {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .logout-btn:hover {
+            background-color: #d32f2f;
+        }
+
+        /* Остальные стили остаются без изменений */
+        .search-container {
+            width: 100%;
+            padding: 20px 0;
+            background-color: #e6f2ff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .search-form {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .search-form input {
+            flex-grow: 1;
+            padding: 10px 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px 0 0 4px;
+            font-size: 16px;
+        }
+
+        .search-form button {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .search-form button:hover {
+            background-color: #45a049;
+        }
+
+        .weather-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .weather-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            text-align: center;
+            width: 300px;
+            position: relative;
+        }
+
+        .weather-icon img {
+            width: 100px;
+            height: 100px;
+        }
+
+        .temperature {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .city {
+            font-size: 1.5rem;
+            color: #333;
+        }
+
+        .description {
+            font-size: 1.2rem;
+            color: #666;
+            text-transform: capitalize;
+        }
+
+        .details {
+            margin-top: 15px;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        .save-btn {
+            margin-top: 15px;
+            padding: 8px 16px;
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .save-btn:hover {
+            background-color: #0b7dda;
+        }
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <div class="nav-left">
+        <div th:if="${authorized}">
+            <a class="nav-btn main-btn" th:href="@{/userPage}">Моя погода</a>
+        </div>
+        <a class="nav-btn main-btn" th:href="@{/weather}">Поиск погоды</a>
+    </div>
+    <div class="nav-right">
+        <div th:if="${not authorized}">
+            <a class="nav-btn auth-btn" th:href="@{/login}">Логин</a>
+            <a class="nav-btn auth-btn" th:href="@{/registry}">Регистрация</a>
+        </div>
+        <div th:if="${authorized}">
+            <a class="nav-btn logout-btn" th:href="@{/logout}">Выход</a>
+        </div>
+    </div>
+</div>
+<div class="search-container">
+    <form class="search-form" th:action="@{/weather}" method="get">
+        <input type="text" th:name="location" placeholder="Введите город">
+        <button type="submit">Поиск</button>
+    </form>
+</div>
+
+<div class="weather-container" th:if="${weatherDatas != null}">
+    <div class="weather-card" th:each="weatherData : ${weatherDatas}">
+        <div class="city" th:text="${weatherData.name}">Город</div>
+
+        <!-- Иконка погоды из OpenWeatherMap -->
+        <div class="weather-icon">
+            <img th:src="'https://openweathermap.org/img/wn/' + ${weatherData.weather[0].icon} + '@2x.png'"
+                 th:alt="${weatherData.weather[0].description}">
+        </div>
+
+        <!-- Температура (перевод из Кельвина в Цельсии) -->
+        <div class="temperature" th:text="${#numbers.formatDecimal(weatherData.main.temp - 273.15, 1, 1)} + '°C'">0°C
+        </div>
+
+        <!-- Описание погоды (например, "clear sky") -->
+        <div class="description" th:text="${weatherData.weather[0].description}">Состояние</div>
+
+        <!-- Дополнительные данные -->
+        <div class="details">
+            <div>Ощущается как: <span
+                    th:text="${#numbers.formatDecimal(weatherData.main.feels_like - 273.15, 1, 1)} + '°C'"></span></div>
+            <div>Влажность: <span th:text="${weatherData.main.humidity} + '%'"></span></div>
+            <div>Ветер: <span th:text="${weatherData.wind.speed} + ' м/с'"></span></div>
+        </div>
+
+        <!-- Кнопка сохранить погоду -->
+        <div th:if="${authorized}">
+            <form th:action="@{/weather}" method="post">
+                <input type="hidden" th:value="${weatherData.coord.lat}" th:name="latitude">
+                <input type="hidden" th:value="${weatherData.coord.lon}" th:name="longitude">
+                <input type="hidden" th:value="${weatherData.name}" th:name="locationName">
+                <button type="submit" class="save-btn">Сохранить погоду</button>
+            </form>
+        </div>
+        <div th:if="(${locationUniqueError} and ${locationName} == ${weatherData.name})" class="alert alert-danger" role="alert">
+            <span th:text="${locationUniqueError}"></span>
+        </div>
+    </div>
+</div>
+</body>
+</html>

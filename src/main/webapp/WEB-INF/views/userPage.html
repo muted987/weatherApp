@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f0f8ff;
+        }
+
+        .navbar {
+            width: 100%;
+            background-color: #e6f2ff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-left, .nav-right {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+
+        .main-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .main-btn:hover {
+            background-color: #45a049;
+        }
+
+        .auth-btn {
+            background-color: #2196F3;
+            color: white;
+        }
+
+        .auth-btn:hover {
+            background-color: #0b7dda;
+        }
+
+        .logout-btn {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .logout-btn:hover {
+            background-color: #d32f2f;
+        }
+
+        .search-form input {
+            flex-grow: 1;
+            padding: 10px 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px 0 0 4px;
+            font-size: 16px;
+        }
+        .search-form button {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .search-form button:hover {
+            background-color: #45a049;
+        }
+        .weather-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+        .weather-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            text-align: center;
+            width: 300px;
+            position: relative;
+        }
+        .weather-icon img {
+            width: 100px;
+            height: 100px;
+        }
+        .temperature {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .city {
+            font-size: 1.5rem;
+            color: #333;
+        }
+        .description {
+            font-size: 1.2rem;
+            color: #666;
+            text-transform: capitalize;
+        }
+        .details {
+            margin-top: 15px;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+        .delete-btn {
+            margin-top: 15px;
+            padding: 8px 16px;
+            background-color: #f50738;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .delete-btn:hover {
+            background-color: #b30202;
+        }
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <div th:if="${authorized}" class="nav-left">
+        <a class="nav-btn main-btn" th:href="@{/userPage}">Моя погода</a>
+        <a class="nav-btn main-btn" th:href="@{/weather}">Поиск погоды</a>
+    </div>
+    <div class="nav-right">
+        <div th:if="${not authorized}">
+            <a class="nav-btn auth-btn" th:href="@{/login}">Логин</a>
+            <a class="nav-btn auth-btn" th:href="@{/registry}">Регистрация</a>
+        </div>
+        <div th:if="${authorized}">
+            <a class="nav-btn logout-btn" th:href="@{/logout}">Выход</a>
+        </div>
+    </div>
+</div>
+<div class="weather-container">
+    <div th:each="weatherData : ${weatherDatas}" class="weather-card">
+        <div class="city" th:text="${weatherData.name}">Город</div>
+
+        <!-- Иконка погоды из OpenWeatherMap -->
+        <div class="weather-icon">
+            <img th:src="'https://openweathermap.org/img/wn/' + ${weatherData.weather[0].icon} + '@2x.png'"
+                 th:alt="${weatherData.weather[0].description}">
+        </div>
+
+        <!-- Температура (перевод из Кельвина в Цельсии) -->
+        <div class="temperature" th:text="${#numbers.formatDecimal(weatherData.main.temp - 273.15, 1, 1)} + '°C'">0°C</div>
+
+        <!-- Описание погоды (например, "clear sky") -->
+        <div class="description" th:text="${weatherData.weather[0].description}">Состояние</div>
+
+        <!-- Дополнительные данные -->
+        <div class="details">
+            <div>Ощущается как: <span th:text="${#numbers.formatDecimal(weatherData.main.feels_like - 273.15, 1, 1)} + '°C'"></span></div>
+            <div>Влажность: <span th:text="${weatherData.main.humidity} + '%'"></span></div>
+            <div>Ветер: <span th:text="${weatherData.wind.speed} + ' м/с'"></span></div>
+        </div>
+        <!-- Кнопка удалить -->
+        <form th:action="@{/userPage}" method="post">
+            <input type="hidden" th:value="${weatherData.name}" name="locationName">
+            <button type="submit" class="delete-btn">Удалить</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

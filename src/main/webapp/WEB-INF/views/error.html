@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Ошибка</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f0f8ff;
+        }
+
+        .navbar {
+            width: 100%;
+            background-color: #e6f2ff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-left, .nav-right {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            transition: background-color 0.3s;
+        }
+
+        .main-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .main-btn:hover {
+            background-color: #45a049;
+        }
+
+        .logout-btn {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .logout-btn:hover {
+            background-color: #d32f2f;
+        }
+
+        .auth-btn {
+            background-color: #2196F3;
+            color: white;
+        }
+
+        .auth-btn:hover {
+            background-color: #1976D2;
+        }
+
+        .error-container {
+            margin-top: 100px;
+            text-align: center;
+        }
+
+        .error-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #f44336;
+            margin-bottom: 20px;
+        }
+
+        .error-description {
+            font-size: 1.2rem;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .back-btn {
+            padding: 12px 24px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+
+        .back-btn:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+<!-- Навигационная панель -->
+<div class="navbar">
+    <div th:if="${authorized}" class="nav-left">
+        <a class="nav-btn main-btn" th:href="@{/userPage}">Моя погода</a>
+        <a class="nav-btn main-btn" th:href="@{/weather}">Поиск погоды</a>
+    </div>
+    <div class="nav-right">
+        <div th:if="${not authorized}">
+            <a class="nav-btn auth-btn" th:href="@{/login}">Логин</a>
+            <a class="nav-btn auth-btn" th:href="@{/registry}">Регистрация</a>
+        </div>
+        <div th:if="${authorized}">
+            <a class="nav-btn logout-btn" th:href="@{/logout}">Выход</a>
+        </div>
+    </div>
+</div>
+
+<!-- Блок ошибки -->
+<div class="error-container">
+    <div class="error-title">Ошибка при работе с сервисом</div>
+    <div class="error-description">
+        Пожалуйста, попробуйте позже.
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DiffGenerationConfig">
+    <option name="snapshotDb" value="false" />
+    <option name="snapshotModelValue" value="weatherApp:entityManagerFactory" />
+    <option name="sourceModelValue" value="weatherApp:entityManagerFactory" />
+    <option name="targetDbValue" value="9ec4c059-810d-4e72-ba6c-896b4f5dc787" />
+  </component>
+</project>
